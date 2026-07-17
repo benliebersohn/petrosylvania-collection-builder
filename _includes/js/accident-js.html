@@ -501,21 +501,37 @@ function updatePointsByYear(yearRange) {
             // Function to create popup content
             function createPopupContent(feature) {
                 const props = feature.properties;
-                let content = `<b>Date:</b> ${props["Year-Month-Day"] || 'Unknown date'}<br>`;
-                content += `<b>Description:</b> ${props.Description || 'No description'}<br>`;
-                content += `<b>General location:</b> ${props["General location"] || 'Unknown'}<br>`;
-                if (props["Street coordinates"]) {
-                    content += `<b>Street coordinates:</b> ${props["Street coordinates"]}<br>`;
+                const date = props["Year-Month-Day"] || 'Unknown date';
+                const description = props.Description || 'No description';
+                const generalLocation = props["General location"] || 'Unknown';
+                const streetCoordinates = props["Street coordinates"] || null;
+                const responsibleEntity = props["Responsible corporate entity"] || 'Unknown';
+                const deadCount = parseInt(props["Dead (minimum)"]) || 0;
+                const injuredCount = parseInt(props["Injured (minimum)"]) || 0;
+                const isDeadly = props["Deadly?"] === "Y" || deadCount > 0;
+                const isInjurious = props["Injurious?"] === "Y" || injuredCount > 0;
+                
+                let casualtyHtml = '';
+                if (isDeadly) {
+                    casualtyHtml += `<div class="popup-field popup-casualties"><span class="casualty-label casualty-fatal">Fatalities:</span> <span class="casualty-count">${deadCount > 0 ? deadCount : 'Confirmed'}</span></div>`;
                 }
-                content += `<b>Responsible entity:</b> ${props["Responsible corporate entity"] || 'Unknown'}<br>`;
-
-                // Add casualty information
-                if (props["Injurious?"] === "Y" || parseInt(props["Injured (minimum)"]) > 0) {
-                    content += `<b style="color:orange">Non-fatal injured:</b> ${props["Injured (minimum)"] || 'Yes'}<br>`;
+                if (isInjurious) {
+                    casualtyHtml += `<div class="popup-field popup-casualties"><span class="casualty-label casualty-injured">Injured:</span> <span class="casualty-count">${injuredCount > 0 ? injuredCount : 'Confirmed'}</span></div>`;
                 }
-                if (props["Deadly?"] === "Y" || parseInt(props["Dead (minimum)"]) > 0) {
-                    content += `<b style="color:red">Fatalities:</b> ${props["Dead (minimum)"] || 'Yes'}<br>`;
-                }
+                
+                let locationHtml = streetCoordinates ? 
+                    `<div class="popup-field"><span class="field-label">Location:</span> ${streetCoordinates}</div>` :
+                    `<div class="popup-field"><span class="field-label">Location:</span> ${generalLocation}</div>`;
+                
+                const content = `
+                    <div class="accident-popup">
+                        <div class="popup-date">${date}</div>
+                        <div class="popup-field popup-description"><span class="field-label">Description:</span> ${description}</div>
+                        ${locationHtml}
+                        <div class="popup-field"><span class="field-label">Entity:</span> ${responsibleEntity}</div>
+                        ${casualtyHtml}
+                    </div>
+                `;
                 
                 return content;
             }
