@@ -100,8 +100,9 @@
                         </div>
                     </div>
                     <div class="year-values">
-                        <span id="year-start-value" class="year-value">1800</span>
-                        <span id="year-end-value" class="year-value">2024</span>
+                        <input type="number" id="year-start-input" class="year-input" min="1800" max="2024" value="1800">
+                        <span style="margin: 0 4px;">to</span>
+                        <input type="number" id="year-end-input" class="year-input" min="1800" max="2024" value="2024">
                     </div>
                 `;
                 return container;
@@ -289,8 +290,8 @@ function updateAccidentCount(filteredFeatures) {
             const yearStart = document.getElementById('year-start');
             const yearEnd = document.getElementById('year-end');
             const rangeFill = document.getElementById('range-fill');
-            const yearStartValue = document.getElementById('year-start-value');
-            const yearEndValue = document.getElementById('year-end-value');
+            const yearStartInput = document.getElementById('year-start-input');
+            const yearEndInput = document.getElementById('year-end-input');
             
             // Set slider min/max to data range
             yearStart.min = minYear;
@@ -300,9 +301,13 @@ function updateAccidentCount(filteredFeatures) {
             yearEnd.max = maxYear;
             yearEnd.value = maxYear;
             
-            // Update display values
-            yearStartValue.textContent = minYear;
-            yearEndValue.textContent = maxYear;
+            // Set text input min/max
+            yearStartInput.min = minYear;
+            yearStartInput.max = maxYear;
+            yearStartInput.value = minYear;
+            yearEndInput.min = minYear;
+            yearEndInput.max = maxYear;
+            yearEndInput.value = maxYear;
             
             // Function to update range fill position
             function updateRangeFill() {
@@ -315,12 +320,12 @@ function updateAccidentCount(filteredFeatures) {
                 rangeFill.style.width = (fillEnd - fillStart) + '%';
             }
             
-            // Event listeners for range inputs
+            // Event listeners for range inputs (slider handles)
             yearStart.addEventListener('input', function() {
                 if (parseInt(yearStart.value) > parseInt(yearEnd.value)) {
                     yearStart.value = yearEnd.value;
                 }
-                yearStartValue.textContent = yearStart.value;
+                yearStartInput.value = yearStart.value;
                 updateRangeFill();
                 updateAccidentDisplay([parseInt(yearStart.value), parseInt(yearEnd.value)]);
             });
@@ -329,9 +334,50 @@ function updateAccidentCount(filteredFeatures) {
                 if (parseInt(yearEnd.value) < parseInt(yearStart.value)) {
                     yearEnd.value = yearStart.value;
                 }
-                yearEndValue.textContent = yearEnd.value;
+                yearEndInput.value = yearEnd.value;
                 updateRangeFill();
                 updateAccidentDisplay([parseInt(yearStart.value), parseInt(yearEnd.value)]);
+            });
+            
+            // Event listeners for text inputs
+            yearStartInput.addEventListener('change', function() {
+                let value = parseInt(yearStartInput.value);
+                
+                // Validate and constrain value
+                if (isNaN(value)) {
+                    value = minYear;
+                }
+                value = Math.max(minYear, Math.min(value, maxYear));
+                
+                // Prevent start from being greater than end
+                if (value > parseInt(yearEndInput.value)) {
+                    value = parseInt(yearEndInput.value);
+                }
+                
+                yearStartInput.value = value;
+                yearStart.value = value;
+                updateRangeFill();
+                updateAccidentDisplay([value, parseInt(yearEnd.value)]);
+            });
+            
+            yearEndInput.addEventListener('change', function() {
+                let value = parseInt(yearEndInput.value);
+                
+                // Validate and constrain value
+                if (isNaN(value)) {
+                    value = maxYear;
+                }
+                value = Math.max(minYear, Math.min(value, maxYear));
+                
+                // Prevent end from being less than start
+                if (value < parseInt(yearStartInput.value)) {
+                    value = parseInt(yearStartInput.value);
+                }
+                
+                yearEndInput.value = value;
+                yearEnd.value = value;
+                updateRangeFill();
+                updateAccidentDisplay([parseInt(yearStart.value), value]);
             });
             
             // Initial range fill

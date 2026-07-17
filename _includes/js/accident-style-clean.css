@@ -86,7 +86,9 @@
 
 .year-values {
     display: flex;
-    justify-content: space-between;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
     margin-top: 8px;
     font-size: 0.9em;
     font-weight: bold;
@@ -94,6 +96,35 @@
 
 .year-value {
     color: #999;
+}
+
+.year-input {
+    color: #333;
+    background: white;
+    border: 1px solid #999;
+    border-radius: 2px;
+    padding: 4px 8px;
+    font-family: system-ui, sans-serif;
+    font-size: 0.9em;
+    font-weight: bold;
+    width: 80px;
+    text-align: center;
+}
+
+.year-input:focus {
+    outline: none;
+    border-color: #0075FF;
+    box-shadow: 0 0 4px rgba(0, 117, 255, 0.3);
+}
+
+.year-input::-webkit-outer-spin-button,
+.year-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.year-input[type=number] {
+    -moz-appearance: textfield;
 }
 
 .leaflet-popup-content {

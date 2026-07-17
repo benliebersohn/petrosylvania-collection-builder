@@ -107,15 +107,35 @@
     padding: 4px 8px;
     display: inline-block;
 }
-/*    font-family: system-ui, sans-serif;
-    font-size: 14px;
-    font-weight: 500;
-    background: #ffffffff;
+
+.year-input {
     color: #333;
-    padding: 1px 4px;
+    background: white;
     border: 1px solid #999;
-    border-radius: 2px; /* 2px corners like the menu *//*
-}*/
+    border-radius: 2px;
+    padding: 4px 8px;
+    font-family: system-ui, sans-serif;
+    font-size: 0.9em;
+    font-weight: bold;
+    width: 80px;
+    text-align: center;
+}
+
+.year-input:focus {
+    outline: none;
+    border-color: #0075FF;
+    box-shadow: 0 0 4px rgba(0, 117, 255, 0.3);
+}
+
+.year-input::-webkit-outer-spin-button,
+.year-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.year-input[type=number] {
+    -moz-appearance: textfield;
+}
 
 .leaflet-popup-content {
     font-family: system-ui, sans-serif;
