@@ -511,26 +511,22 @@ function updatePointsByYear(yearRange) {
                 const isDeadly = props["Deadly?"] === "Y" || deadCount > 0;
                 const isInjurious = props["Injurious?"] === "Y" || injuredCount > 0;
                 
-                let casualtyHtml = '';
-                if (isDeadly) {
-                    casualtyHtml += `<div class="popup-field popup-casualties"><span class="casualty-label casualty-fatal">Fatalities:</span> <span class="casualty-count">${deadCount > 0 ? deadCount : 'Confirmed'}</span></div>`;
-                }
+                let casualtyLines = '';
                 if (isInjurious) {
-                    casualtyHtml += `<div class="popup-field popup-casualties"><span class="casualty-label casualty-injured">Injured:</span> <span class="casualty-count">${injuredCount > 0 ? injuredCount : 'Confirmed'}</span></div>`;
+                    casualtyLines += `<div><span class="casualty-injured"><strong>Non-fatal injured:</strong></span> ${injuredCount > 0 ? injuredCount : 'Confirmed'}</div>`;
+                }
+                if (isDeadly) {
+                    casualtyLines += `<div><span class="casualty-fatal"><strong>Fatalities:</strong></span> ${deadCount > 0 ? deadCount : 'Confirmed'}</div>`;
                 }
                 
-                let locationHtml = streetCoordinates ? 
-                    `<div class="popup-field"><span class="field-label">Location:</span> ${streetCoordinates}</div>` :
-                    `<div class="popup-field"><span class="field-label">Location:</span> ${generalLocation}</div>`;
+                const location = streetCoordinates || generalLocation;
                 
                 const content = `
-                    <div class="accident-popup">
-                        <div class="popup-date">${date}</div>
-                        <div class="popup-field popup-description"><span class="field-label">Description:</span> ${description}</div>
-                        ${locationHtml}
-                        <div class="popup-field"><span class="field-label">Entity:</span> ${responsibleEntity}</div>
-                        ${casualtyHtml}
-                    </div>
+                    <div><strong>Date:</strong> ${date}</div>
+                    <div><strong>Description:</strong> ${description}</div>
+                    <div><strong>General location:</strong> ${location}</div>
+                    <div><strong>Responsible entity:</strong> ${responsibleEntity}</div>
+                    ${casualtyLines}
                 `;
                 
                 return content;

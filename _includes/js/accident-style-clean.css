@@ -98,6 +98,9 @@
 
 .leaflet-popup-content {
     font-family: system-ui, sans-serif;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #333;
 }
 
 .leaflet-popup-scrolled {
@@ -105,63 +108,9 @@
     height: auto !important;
 }
 
-.accident-popup {
-    padding: 0;
+.leaflet-popup-content div {
     margin: 0;
-    font-size: 13px;
-    color: #333;
-}
-
-.popup-date {
-    font-size: 15px;
-    font-weight: 700;
-    color: #1a1a1a;
-    margin-bottom: 12px;
-    padding-bottom: 8px;
-    border-bottom: 2px solid #e8e8e8;
-}
-
-.popup-field {
-    margin-bottom: 10px;
-    line-height: 1.4;
-}
-
-.popup-field:last-child {
-    margin-bottom: 0;
-}
-
-.field-label {
-    font-weight: 600;
-    color: #555;
-    display: inline-block;
-    min-width: 70px;
-}
-
-.popup-description {
-    margin-bottom: 12px;
-}
-
-.popup-description .field-label {
-    display: block;
-    min-width: auto;
-    margin-bottom: 4px;
-}
-
-.popup-description + .popup-field {
-    margin-top: 8px;
-}
-
-.popup-casualties {
-    margin-top: 10px;
-    padding-top: 8px;
-    border-top: 1px solid #f0f0f0;
-}
-
-.casualty-label {
-    font-weight: 600;
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
+    padding: 0;
 }
 
 .casualty-fatal {
@@ -170,9 +119,4 @@
 
 .casualty-injured {
     color: #f57c00;
-}
-
-.casualty-count {
-    font-weight: 700;
-    font-size: 14px;
 }
