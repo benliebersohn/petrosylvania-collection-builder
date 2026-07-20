@@ -328,6 +328,41 @@
             content: '+';
         }
 
+        /* Active layer visual feedback */
+        .leaflet-control-layers-selector {
+            cursor: pointer;
+            margin-right: 6px;
+            accent-color: #0075FF;
+        }
+
+        .leaflet-control-layers-selector:checked {
+            accent-color: #0075FF;
+        }
+
+        /* Style parent label when layer is checked */
+        .leaflet-control-layers-selector:checked + span {
+            font-weight: 500;
+            color: #0075FF;
+        }
+
+        /* Highlight the entire row when checked */
+        label:has(.leaflet-control-layers-selector:checked) {
+            background-color: rgba(0, 117, 255, 0.08) !important;
+            border-radius: 2px;
+        }
+
+        .leaflet-control-layers-list label {
+            padding: 4px 6px;
+            margin: 2px 0;
+            transition: background-color 0.15s ease;
+            cursor: pointer;
+        }
+
+        .leaflet-control-layers-list label:hover {
+            background-color: rgba(0, 0, 0, 0.03);
+            border-radius: 2px;
+        }
+
         /* Flex container for control label with button */
         .control-label-container {
             display: flex;
