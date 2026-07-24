@@ -1771,20 +1771,63 @@ loadGeoJSON('{{ site.baseurl }}/assets/js/industrial_tracts_trimmed.geojson',
 
 // Define layer descriptions (add this new object for info pane or popup)
 const layerDescriptions = {
+    // BASEMAPS - Historical Maps
+    "1867 Barnes": "Historical map from Free Library of Philadelphia showing street layout and prominent buildings.",
+    "1876 Hopkins": "Hopkins Insurance map showing detailed street and building information from 1876.",
+    "1892 Waterfront": "Historical waterfront map from Free Library of Philadelphia showing the riverfront and adjacent areas.",
+    "1894 USGS": "United States Geological Survey topographic map from 1894.",
+    "1895 Bromley": "Bromley fire insurance map from 1895 showing detailed street and block information.",
+    "1897 Baist City Map": "Baist's detailed city map from 1897 with lot and building information.",
+    "1901 Bromley": "Bromley fire insurance map from 1901 showing updated street and building details.",
+    "1910 Bromley": "Bromley fire insurance map from 1910 showing industrial and residential land use patterns.",
+    "1914 Sewage Plan": "Historical sewage infrastructure plan from 1914 showing wastewater system layout.",
+    "1920 USGS": "United States Geological Survey topographic map from 1920.",
+    "1928 aerial": "Aerial photograph from 1928 showing bird's-eye view of the area from Delaware Valley Regional Planning Commission.",
+    "1937 HOLC": "Redlining map from 1937 showing neighborhood investment risk grades.",
+    "1942 land use": "Land use map from 1942 showing residential, industrial, and commercial zones.",
+    "1949 USGS": "United States Geological Survey topographic map from 1949.",
+    "1959 aerial": "Aerial photograph from 1959 showing post-war urban development.",
+    "1962 land use": "Land use map from 1962 showing changes in industrial and residential patterns.",
+    "1965 aerial": "Aerial photograph from 1965 showing mid-century urban conditions.",
+    "1967 USGS": "United States Geological Survey topographic map from 1967.",
+    "1975 aerial": "Aerial photograph from 1975 showing 1970s-era development patterns.",
+    "1980 aerial": "Aerial photograph from 1980 showing neighborhood composition in the 1980s.",
+    "1985 aerial": "Aerial photograph from 1985 showing mid-1980s urban landscape.",
+    "1990 aerial": "Aerial photograph from 1990 showing end-of-century conditions.",
+    "1995 aerial": "Aerial photograph from 1995 showing mid-1990s development.",
+    "1995 USGS": "United States Geological Survey topographic map from 1995.",
+    "2019 satellite": "Current satellite imagery from 2019 showing contemporary ground conditions.",
+    "2019 USGS": "United States Geological Survey topographic map from 2019.",
+    "2019 aerial": "High-resolution aerial imagery from 2019 from City of Philadelphia.",
+    "2023 USGS": "United States Geological Survey topographic map from 2023.",
+    
+    // BASEMAPS - Modern Reference Maps
+    "Google Earth": "Google Earth satellite and street map showing current conditions.",
+    "ESRI satellite": "ESRI satellite imagery for contemporary context.",
+    "ESRI NatGeo": "ESRI National Geographic reference map with terrain and names.",
+    "ESRI StreetMap": "ESRI street map showing current street network and place names.",
+    "OpenStreetMap": "OpenStreetMap crowdsourced street network and points of interest.",
+    
+    // OVERLAYS - Geographic Features
     "Street labels": "Contemporary street names overlaid on the map for navigation reference.",
     "Areas of Interest (AOI)": "Boundaries designated for environmental remediation projects in this study area.",
     "Philadelphia County": "Perimeter boundary encompassing both Philadelphia city and county (which are coterminous).",
     "Political Ward Boundaries, 2025": "Local political boundaries used for city politics and electoral districts.",
     "River Points": "Named topographic features and place names on the river and surrounding land discussed in historical literature. Note: Point Breeze is both a neighborhood and a topographic feature.",
     "ZIP Codes, 2025": "Current United States Postal Service mail routing zones.",
+    
+    // OVERLAYS - Industrial & Land Use
     "Industrial zones": "Two categories of industrial areas: Census Tracts zoned more than 50% for industry (light purple) and Keystone Opportunity Zones designated for tax abatement (dark purple).",
     "Percent industrial, 2026": "Percentage of industrial and mixed-use zoning by 1000-foot grid cells, showing concentration of industrial zoning across the study area.",
+    
+    // OVERLAYS - Historical & Environmental
     "HOLC \"redlining map,\" 1937": "Historical maps that color-coded neighborhoods by perceived investment risk, showing discriminatory lending practices.",
     "LNAPL plume, 1996A": "Light non-aqueous phase liquid (petrochemical) contamination plumes from 1996 surveys.",
     "LNAPL plume, 1996B": "Light non-aqueous phase liquid (petrochemical) contamination plumes from 1996 surveys.",
     "LNAPL plume, 1996C": "Light non-aqueous phase liquid (petrochemical) contamination plumes from 1996 surveys.",
     "LNAPL plume, 1996D": "Light non-aqueous phase liquid (petrochemical) contamination plumes from 1996 surveys.",
-    "FEMA, 100-year flood zone, 2025": "Areas with a 1% annual chance of flooding according to FEMA models.",
+    
+    // OVERLAYS - Demographic & Socioeconomic
     "Census, 50+ percent Black, 1960": "Census tracts with majority Black population in 1960.",
     "Census, 50+ percent Black, 1980": "Census tracts with majority Black population in 1980.",
     "Census, 50+ percent Black, 2000": "Census tracts with majority Black population in 2000.",
@@ -1792,6 +1835,9 @@ const layerDescriptions = {
     "Census, 25+ percent children in poverty, 1980": "Census tracts with high child poverty rates in 1980.",
     "Census, 25+ percent children in poverty, 2000": "Census tracts with high child poverty rates in 2000.",
     "Census, 25+ percent children in poverty, 2020": "Census tracts with high child poverty rates in 2020.",
+    
+    // OVERLAYS - Climate & Natural Hazards
+    "FEMA, 100-year flood zone, 2025": "Areas with a 1% annual chance of flooding according to FEMA models.",
     "NOAA, 2-foot rise in sea level": "Areas vulnerable to 2 feet of sea level rise according to NOAA models.",
     "NOAA, 4-foot rise in sea level": "Areas vulnerable to 4 feet of sea level rise according to NOAA models.",
 };
