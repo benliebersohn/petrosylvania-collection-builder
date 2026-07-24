@@ -19,6 +19,40 @@
             width: 100%;
             height: 90vh;
         }
+        
+        /* Screen reader only content - hidden visually but accessible to assistive technology */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border-width: 0;
+        }
+        
+        /* Enhanced focus indicators for keyboard navigation */
+        input[type="checkbox"]:focus,
+        input[type="radio"]:focus,
+        button:focus {
+            outline: 3px solid #0075FF;
+            outline-offset: 2px;
+        }
+        
+        label:has(input:focus) {
+            outline: 2px solid #0075FF;
+            outline-offset: -2px;
+            border-radius: 2px;
+        }
+        
+        /* Improved focus for accessibility - high contrast */
+        .leaflet-control input:focus {
+            box-shadow: inset 0 0 0 2px #0075FF;
+            outline: none;
+        }
+        
          .leaflet-control-attribution svg { /* Hides Ukraine flag, attempt to hide attribution */
              width:0
          }
@@ -468,10 +502,152 @@
         .leaflet-control-layers-overlays label span {
             width: 100%;
         }
+
+        /* Layer Info Button Styling */
+        .layer-info-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 18px;
+            height: 18px;
+            margin-left: 6px;
+            border-radius: 50%;
+            background-color: rgba(0, 117, 255, 0.1);
+            border: 1px solid #0075FF;
+            color: #0075FF;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+            opacity: 0.6;
+        }
+
+        .layer-info-button:hover {
+            background-color: rgba(0, 117, 255, 0.2);
+            opacity: 1;
+            transform: scale(1.1);
+        }
+
+        .layer-info-button:focus {
+            outline: 2px solid #0075FF;
+            outline-offset: 2px;
+            opacity: 1;
+        }
+
+        .layer-info-button:active {
+            background-color: rgba(0, 117, 255, 0.3);
+            transform: scale(0.95);
+        }
+
+        /* Ensure label is flex container to accommodate button */
+        .leaflet-control-layers-base label,
+        .leaflet-control-layers-overlays label {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* Modal Dialog Styling */
+        .layer-info-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+        }
+
+        .layer-info-modal.show {
+            display: flex;
+        }
+
+        .layer-info-modal-content {
+            background-color: white;
+            border-radius: 4px;
+            padding: 24px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            border: 1px solid #ddd;
+        }
+
+        .layer-info-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+            border-bottom: 2px solid #ddd;
+            padding-bottom: 12px;
+        }
+
+        .layer-info-modal-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+            margin: 0;
+        }
+
+        .layer-info-modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .layer-info-modal-close:hover,
+        .layer-info-modal-close:focus {
+            color: #333;
+            outline: 2px solid #0075FF;
+            outline-offset: 2px;
+        }
+
+        .layer-info-modal-body {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #555;
+        }
+
+        .layer-info-modal-body p {
+            margin: 0 0 12px 0;
+        }
+
+        .layer-info-modal-body p:last-child {
+            margin-bottom: 0;
+        }
     </style>
 </head>
 <body>
     <div id="map"></div>
+    
+    <!-- Layer Info Modal Dialog -->
+    <div id="layer-info-modal" class="layer-info-modal" role="dialog" aria-labelledby="layer-info-modal-title" aria-modal="true">
+        <div class="layer-info-modal-content">
+            <div class="layer-info-modal-header">
+                <h2 id="layer-info-modal-title" class="layer-info-modal-title"></h2>
+                <button class="layer-info-modal-close" aria-label="Close layer information dialog" title="Close (Escape key)">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div id="layer-info-modal-body" class="layer-info-modal-body"></div>
+        </div>
+    </div>
+    
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/leaflet.fullscreen@2.4.0/Control.FullScreen.min.js"></script>
     <script src="https://unpkg.com/esri-leaflet@3.0.10/dist/esri-leaflet.js"></script>
@@ -1327,8 +1503,256 @@ loadGeoJSON('{{ site.baseurl }}/assets/js/industrial_tracts_trimmed.geojson',
         
         // Update on window resize
         window.addEventListener('resize', updateOverlaysPanelHeight);
+
+        // ========== ACCESSIBILITY ENHANCEMENTS - PHASE 1 ==========
         
-        // Update when legend expands/collapses
+        // Function to add ARIA labels and keyboard navigation to layer controls
+        function enhanceAccessibility() {
+            // Add ARIA labels to basemap radio buttons
+            const basemapInputs = basemapContainer.querySelectorAll('input[type="radio"]');
+            basemapInputs.forEach((input, index) => {
+                const label = input.parentElement;
+                const layerName = label.textContent.trim();
+                
+                // Add ARIA label with description
+                const description = layerDescriptions[layerName] || 'Select this basemap';
+                input.setAttribute('aria-label', `${layerName}: ${description}`);
+                input.setAttribute('role', 'radio');
+                input.setAttribute('tabindex', '0');
+                
+                // Add keyboard navigation support
+                label.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        input.click();
+                    }
+                });
+            });
+            
+            // Add ARIA labels and enhancements to overlay checkboxes
+            const overlayInputs = overlaysPanel.querySelectorAll('input[type="checkbox"]');
+            overlayInputs.forEach((input, index) => {
+                const label = input.parentElement;
+                const layerName = label.textContent.trim();
+                
+                // Add ARIA label with description
+                const description = layerDescriptions[layerName] || 'Toggle this layer';
+                input.setAttribute('aria-label', `${layerName}: ${description}`);
+                input.setAttribute('aria-describedby', `layer-desc-${index}`);
+                input.setAttribute('role', 'checkbox');
+                input.setAttribute('tabindex', '0');
+                
+                // Add keyboard navigation support
+                label.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        input.click();
+                    }
+                });
+                
+                // Add accessibility info element (hidden but available for screen readers)
+                const descElement = document.createElement('span');
+                descElement.id = `layer-desc-${index}`;
+                descElement.className = 'sr-only'; // Visually hidden but screen reader accessible
+                descElement.textContent = description;
+                label.appendChild(descElement);
+            });
+            
+            // Add semantic grouping with fieldset and legend
+            const basemapList = basemapContainer.querySelector('.leaflet-control-layers-list');
+            if (basemapList && !basemapList.parentElement.closest('fieldset')) {
+                const fieldset = document.createElement('fieldset');
+                fieldset.setAttribute('role', 'group');
+                fieldset.setAttribute('aria-label', 'Base map selection');
+                
+                const legend = document.createElement('legend');
+                legend.textContent = 'Base Maps';
+                legend.className = 'sr-only';
+                
+                const parent = basemapList.parentElement;
+                parent.insertBefore(fieldset, basemapList);
+                fieldset.appendChild(legend);
+                fieldset.appendChild(basemapList);
+            }
+            
+            const overlayList = overlaysPanel.querySelector('.leaflet-control-layers-list');
+            if (overlayList && !overlayList.parentElement.closest('fieldset')) {
+                const fieldset = document.createElement('fieldset');
+                fieldset.setAttribute('role', 'group');
+                fieldset.setAttribute('aria-label', 'Overlay layer selection');
+                
+                const legend = document.createElement('legend');
+                legend.textContent = 'Overlay Layers';
+                legend.className = 'sr-only';
+                
+                const parent = overlayList.parentElement;
+                parent.insertBefore(fieldset, overlayList);
+                fieldset.appendChild(legend);
+                fieldset.appendChild(overlayList);
+            }
+            
+            // Add focus management for controls
+            const allControls = document.querySelectorAll('.leaflet-control');
+            allControls.forEach(control => {
+                control.setAttribute('role', 'region');
+                control.setAttribute('aria-live', 'polite');
+            });
+        }
+        
+        // Run accessibility enhancements after a short delay to ensure DOM is ready
+        setTimeout(enhanceAccessibility, 100);
+
+        // ========== LAYER INFO SYSTEM - ACCESSIBLE BUTTON & MODAL ==========
+        
+        // Function to set up layer info buttons and modal functionality
+        function setupLayerInfoSystem() {
+            const modal = document.getElementById('layer-info-modal');
+            const modalTitle = document.getElementById('layer-info-modal-title');
+            const modalBody = document.getElementById('layer-info-modal-body');
+            const closeButton = document.querySelector('.layer-info-modal-close');
+            let currentFocusedElement = null; // Track which button opened the modal for focus restoration
+            
+            // Function to open modal with layer information
+            function openLayerInfo(layerName) {
+                const description = layerDescriptions[layerName] || 'No description available.';
+                
+                // Update modal content
+                modalTitle.textContent = layerName;
+                modalBody.innerHTML = `<p>${description}</p>`;
+                
+                // Store current focus for restoration later
+                currentFocusedElement = document.activeElement;
+                
+                // Show modal
+                modal.classList.add('show');
+                
+                // Trap focus in modal
+                setTimeout(() => {
+                    closeButton.focus();
+                }, 100);
+            }
+            
+            // Function to close modal
+            function closeLayerInfo() {
+                modal.classList.remove('show');
+                
+                // Restore focus to the info button that opened it
+                if (currentFocusedElement && currentFocusedElement.classList.contains('layer-info-button')) {
+                    currentFocusedElement.focus();
+                }
+            }
+            
+            // Close button click handler
+            closeButton.addEventListener('click', closeLayerInfo);
+            
+            // Escape key handler
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && modal.classList.contains('show')) {
+                    closeLayerInfo();
+                }
+            });
+            
+            // Click outside modal to close
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    closeLayerInfo();
+                }
+            });
+            
+            // Focus trap - keep focus within modal
+            modal.addEventListener('keydown', (e) => {
+                if (e.key === 'Tab' && modal.classList.contains('show')) {
+                    const focusableElements = modal.querySelectorAll('button');
+                    const firstFocusable = focusableElements[0];
+                    const lastFocusable = focusableElements[focusableElements.length - 1];
+                    
+                    if (e.shiftKey) {
+                        // Shift+Tab
+                        if (document.activeElement === firstFocusable) {
+                            e.preventDefault();
+                            lastFocusable.focus();
+                        }
+                    } else {
+                        // Tab
+                        if (document.activeElement === lastFocusable) {
+                            e.preventDefault();
+                            firstFocusable.focus();
+                        }
+                    }
+                }
+            });
+            
+            // Inject info buttons into all layer labels
+            function injectInfoButtons() {
+                // Basemap labels
+                const basemapLabels = basemapContainer.querySelectorAll('label');
+                basemapLabels.forEach((label) => {
+                    const layerName = label.textContent.trim();
+                    if (!label.querySelector('.layer-info-button') && layerDescriptions[layerName]) {
+                        const infoButton = document.createElement('button');
+                        infoButton.className = 'layer-info-button';
+                        infoButton.setAttribute('type', 'button');
+                        infoButton.setAttribute('aria-label', `Information about ${layerName}`);
+                        infoButton.setAttribute('title', `Click for information about ${layerName}`);
+                        infoButton.textContent = 'i';
+                        
+                        infoButton.addEventListener('click', (e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            openLayerInfo(layerName);
+                        });
+                        
+                        // Find the text span and insert button after it
+                        const spanElement = label.querySelector('span');
+                        if (spanElement) {
+                            spanElement.parentNode.insertBefore(infoButton, spanElement.nextSibling);
+                        } else {
+                            label.appendChild(infoButton);
+                        }
+                    }
+                });
+                
+                // Overlay labels
+                const overlayLabels = overlaysPanel.querySelectorAll('label');
+                overlayLabels.forEach((label) => {
+                    const layerName = label.textContent.trim();
+                    if (!label.querySelector('.layer-info-button') && layerDescriptions[layerName]) {
+                        const infoButton = document.createElement('button');
+                        infoButton.className = 'layer-info-button';
+                        infoButton.setAttribute('type', 'button');
+                        infoButton.setAttribute('aria-label', `Information about ${layerName}`);
+                        infoButton.setAttribute('title', `Click for information about ${layerName}`);
+                        infoButton.textContent = 'i';
+                        
+                        infoButton.addEventListener('click', (e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            openLayerInfo(layerName);
+                        });
+                        
+                        // Find the text span and insert button after it
+                        const spanElement = label.querySelector('span');
+                        if (spanElement) {
+                            spanElement.parentNode.insertBefore(infoButton, spanElement.nextSibling);
+                        } else {
+                            label.appendChild(infoButton);
+                        }
+                    }
+                });
+            }
+            
+            // Inject buttons after a short delay to ensure labels are rendered
+            setTimeout(injectInfoButtons, 200);
+            
+            // Re-inject buttons if layers are dynamically added/removed
+            map.on('overlayadd overlayremovel', () => {
+                setTimeout(injectInfoButtons, 100);
+            });
+        }
+        
+        // Run layer info system after a short delay
+        setTimeout(setupLayerInfoSystem, 250);
+        
         const legendCollapseObserver = setInterval(() => {
             const legendPanel = document.querySelector('.leaflet-control-legend-panel');
             if (legendPanel) {
@@ -1347,17 +1771,20 @@ loadGeoJSON('{{ site.baseurl }}/assets/js/industrial_tracts_trimmed.geojson',
 
 // Define layer descriptions (add this new object for info pane or popup)
 const layerDescriptions = {
-    "Industrial zones": "Areas where more than half the land is designated for industrial use (darker purple) and state-designated Keystone Opportunity Zones with tax incentives (lighter purple).",
+    "Street labels": "Contemporary street names overlaid on the map for navigation reference.",
+    "Areas of Interest (AOI)": "Boundaries designated for environmental remediation projects in this study area.",
+    "Philadelphia County": "Perimeter boundary encompassing both Philadelphia city and county (which are coterminous).",
+    "Political Ward Boundaries, 2025": "Local political boundaries used for city politics and electoral districts.",
+    "River Points": "Named topographic features and place names on the river and surrounding land discussed in historical literature. Note: Point Breeze is both a neighborhood and a topographic feature.",
+    "ZIP Codes, 2025": "Current United States Postal Service mail routing zones.",
+    "Industrial zones": "Two categories of industrial areas: Census Tracts zoned more than 50% for industry (light purple) and Keystone Opportunity Zones designated for tax abatement (dark purple).",
     "Percent industrial, 2026": "Percentage of industrial and mixed-use zoning by 1000-foot grid cells, showing concentration of industrial zoning across the study area.",
-    "HOLC \"redlining map,\" 1937": "Historical maps that color-coded neighborhoods by perceived investment risk.",
+    "HOLC \"redlining map,\" 1937": "Historical maps that color-coded neighborhoods by perceived investment risk, showing discriminatory lending practices.",
+    "LNAPL plume, 1996A": "Light non-aqueous phase liquid (petrochemical) contamination plumes from 1996 surveys.",
+    "LNAPL plume, 1996B": "Light non-aqueous phase liquid (petrochemical) contamination plumes from 1996 surveys.",
+    "LNAPL plume, 1996C": "Light non-aqueous phase liquid (petrochemical) contamination plumes from 1996 surveys.",
+    "LNAPL plume, 1996D": "Light non-aqueous phase liquid (petrochemical) contamination plumes from 1996 surveys.",
     "FEMA, 100-year flood zone, 2025": "Areas with a 1% annual chance of flooding according to FEMA models.",
-    "ZIP Codes, 2025": "Current US Postal Service ZIP code boundaries.",
-    "Areas of Interest (AOI)": "Key locations selected for detailed study in this research project.",
-    "Philadelphia County": "Philadelphia county boundaries.",
-    "LNAPL plume, 1996A": "Light non-aqueous phase liquid contamination plumes from 1996 surveys.",
-    "LNAPL plume, 1996B": "Light non-aqueous phase liquid contamination plumes from 1996 surveys.",
-    "LNAPL plume, 1996C": "Light non-aqueous phase liquid contamination plumes from 1996 surveys.",
-    "LNAPL plume, 1996D": "Light non-aqueous phase liquid contamination plumes from 1996 surveys.",
     "Census, 50+ percent Black, 1960": "Census tracts with majority Black population in 1960.",
     "Census, 50+ percent Black, 1980": "Census tracts with majority Black population in 1980.",
     "Census, 50+ percent Black, 2000": "Census tracts with majority Black population in 2000.",
@@ -1367,7 +1794,6 @@ const layerDescriptions = {
     "Census, 25+ percent children in poverty, 2020": "Census tracts with high child poverty rates in 2020.",
     "NOAA, 2-foot rise in sea level": "Areas vulnerable to 2 feet of sea level rise according to NOAA models.",
     "NOAA, 4-foot rise in sea level": "Areas vulnerable to 4 feet of sea level rise according to NOAA models.",
-    "Street labels": "CartoDB street name labels for reference."
 };
 
 

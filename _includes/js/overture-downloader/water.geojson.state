@@ -1,0 +1,14 @@
+{
+  "last_release": "2026-07-22.0",
+  "last_run": "2026-07-24T04:14:25.984412+00:00",
+  "theme": "base",
+  "type": "water",
+  "bbox": {
+    "xmin": -73.8,
+    "ymin": 40.4,
+    "xmax": -73.33,
+    "ymax": 40.93
+  },
+  "backend": "geojson",
+  "output": "C:\\Users\\benlieb\\VS Code repos\\petrosylvania-collection-builder\\_includes\\js\\overture-downloader\\water.geojson"
+}
