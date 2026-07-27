@@ -170,7 +170,7 @@
         const clusterToggle = new ClusterToggle();
         map.addControl(clusterToggle);
         
-        // Function to toggle clustering mode
+        // Function to toggle clustering mode (will be properly attached after GeoJSON loads)
         function toggleClustering() {
             clusteringEnabled = !clusteringEnabled;
             const btn = document.getElementById('cluster-toggle-btn');
@@ -184,6 +184,7 @@
         }
         
         // Add click handler to toggle button (wait for DOM to be ready)
+        // Note: Will be re-attached in processGeoJSON after updatePointsByYear is defined
         setTimeout(function() {
             const btn = document.getElementById('cluster-toggle-btn');
             if (btn) {
@@ -669,6 +670,12 @@ function updatePointsByYear(yearRange) {
                 const end = parseInt(yearEnd.value);
                 updatePointsByYear([start, end]);
             });
+            
+            // Attach click handler to clustering toggle button (now that updatePointsByYear is defined)
+            const clusterBtn = document.getElementById('cluster-toggle-btn');
+            if (clusterBtn) {
+                clusterBtn.addEventListener('click', toggleClustering);
+            }
         }
     </script>
 </body>
