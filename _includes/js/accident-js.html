@@ -8,6 +8,22 @@
     <!-- Choose your style: accident-style-clean.css (sharp/modern) or accident-style-original.css (rounded/soft) -->
     <link rel="stylesheet" href="{{ site.baseurl }}/assets/css/accident-style-clean.css" />
     
+    <style>
+        /* Override default MarkerCluster styling to use custom icons */
+        .marker-cluster {
+            background-clip: padding-box;
+        }
+        .marker-cluster div {
+            display: none !important;
+        }
+        .marker-cluster span {
+            display: none !important;
+        }
+        .custom-cluster-icon {
+            box-shadow: none !important;
+        }
+    </style>
+    
 </head>
 <body>
     <div id="map"></div>
