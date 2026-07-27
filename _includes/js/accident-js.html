@@ -3,6 +3,8 @@
 <head>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.fullscreen@2.4.0/Control.FullScreen.min.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.1/dist/MarkerCluster.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.1/dist/MarkerCluster.Default.css" />
     <!-- Choose your style: accident-style-clean.css (sharp/modern) or accident-style-original.css (rounded/soft) -->
     <link rel="stylesheet" href="{{ site.baseurl }}/assets/css/accident-style-clean.css" />
     
@@ -12,6 +14,7 @@
 	<!-- libraries are for leaflet, fullscreen mode, and chart.js -->
     <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/leaflet.fullscreen@2.4.0/Control.FullScreen.min.js"></script>
+    <script src="https://unpkg.com/leaflet.markercluster@1.5.1/dist/leaflet.markercluster.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
  
@@ -64,6 +67,11 @@
         
         new CombinedControl({position: 'bottomright'}).addTo(map);
 		
+        // Clustering feature state
+        let clusteringEnabled = false;
+        let clusterGroup = null;
+        let currentYearRange = null; // Track current year range for refreshing on toggle
+        
         // Create a layer group for accident dots
         const pointsLayer = L.layerGroup().addTo(map);
         
@@ -137,6 +145,51 @@
         // Add the chart control to the map
         const chartControl = new ChartControl();
         map.addControl(chartControl);
+
+        // Define clustering toggle control
+        const ClusterToggle = L.Control.extend({
+            options: {
+                position: 'topright'
+            },
+            
+            onAdd: function(map) {
+                const container = L.DomUtil.create('div', 'cluster-toggle-control');
+                L.DomEvent.disableClickPropagation(container);
+                
+                container.innerHTML = `
+                    <div style="background: white; border: 1px solid #ccc; padding: 8px; border-radius: 2px;">
+                        <button id="cluster-toggle-btn" style="padding: 6px 12px; background: #3388ff; color: white; border: none; border-radius: 2px; cursor: pointer; font-weight: 600; font-size: 12px;">
+                            Clustering: OFF
+                        </button>
+                    </div>
+                `;
+                return container;
+            }
+        });
+        
+        const clusterToggle = new ClusterToggle();
+        map.addControl(clusterToggle);
+        
+        // Function to toggle clustering mode
+        function toggleClustering() {
+            clusteringEnabled = !clusteringEnabled;
+            const btn = document.getElementById('cluster-toggle-btn');
+            btn.textContent = clusteringEnabled ? 'Clustering: ON' : 'Clustering: OFF';
+            btn.style.background = clusteringEnabled ? '#ff6b6b' : '#3388ff';
+            
+            // Refresh display with current year range
+            if (currentYearRange) {
+                updatePointsByYear(currentYearRange);
+            }
+        }
+        
+        // Add click handler to toggle button (wait for DOM to be ready)
+        setTimeout(function() {
+            const btn = document.getElementById('cluster-toggle-btn');
+            if (btn) {
+                btn.addEventListener('click', toggleClustering);
+            }
+        }, 100);
 
 				
         
@@ -424,8 +477,15 @@ function updateAccidentCount(filteredFeatures) {
             
             // Function to filter and display points
 function updatePointsByYear(yearRange) {
-    // Clear existing points
+    // Store current year range for toggle refresh
+    currentYearRange = yearRange;
+    
+    // Clear existing points/clusters
     pointsLayer.clearLayers();
+    if (clusterGroup) {
+        map.removeLayer(clusterGroup);
+        clusterGroup = null;
+    }
     
     // Filter features by year
     const filteredFeatures = geojsonData.features.filter(feature => {
@@ -464,12 +524,13 @@ function updatePointsByYear(yearRange) {
         return L.marker(latlng, { icon: svgIcon }).bindPopup(createPopupContent(feature));
     }
     
-    // Add filtered features to map
-    L.geoJSON({
-        type: "FeatureCollection",
-        features: filteredFeatures
-    }, {
-        pointToLayer: function(feature, latlng) {
+    // Function to create markers
+    function createMarkers() {
+        const markers = [];
+        
+        filteredFeatures.forEach(feature => {
+            const latlng = L.latLng(feature.geometry.coordinates[1], feature.geometry.coordinates[0]);
+            
             // Customize marker color based on casualties
             let color = "#3388ff"; // Default blue
             if (feature.properties["Deadly?"] === "Y" || parseInt(feature.properties["Dead (minimum)"]) > 0) {
@@ -481,12 +542,13 @@ function updatePointsByYear(yearRange) {
             // Check marker type (default to circle if not specified)
             const markerType = feature.properties.marker || 'circle';
             
+            let marker;
             if (markerType === 'diamond') {
                 // Create diamond marker with zoom-scaled radius
-                return createDiamondMarker(feature, latlng, getScaledRadius(currentZoom), color);
+                marker = createDiamondMarker(feature, latlng, getScaledRadius(currentZoom), color);
             } else {
                 // Create circle marker (default)
-                return L.circleMarker(latlng, {
+                marker = L.circleMarker(latlng, {
                     radius: getScaledRadius(currentZoom),
                     fillColor: color,
                     color: "#000",
@@ -495,8 +557,79 @@ function updatePointsByYear(yearRange) {
                     fillOpacity: 0.8
                 }).bindPopup(createPopupContent(feature));
             }
-        }
-    }).addTo(pointsLayer);
+            
+            markers.push(marker);
+        });
+        
+        return markers;
+    }
+    
+    // Add markers either to clustered or individual layer
+    if (clusteringEnabled) {
+        // Create new cluster group
+        clusterGroup = L.markerClusterGroup({
+            maxClusterRadius: 80,
+            disableClusteringAtZoom: 16
+        });
+        
+        const markers = createMarkers();
+        markers.forEach(marker => {
+            clusterGroup.addLayer(marker);
+        });
+        
+        // Handle cluster clicks - zoom in and disable clustering
+        clusterGroup.on('clusterclick', function(e) {
+            // Zoom/pan to cluster
+            map.fitBounds(e.layer.getBounds(), { padding: [50, 50] });
+            
+            // Disable clustering to show individual accidents
+            clusteringEnabled = false;
+            const btn = document.getElementById('cluster-toggle-btn');
+            if (btn) {
+                btn.textContent = 'Clustering: OFF';
+                btn.style.background = '#3388ff';
+            }
+            
+            // Refresh display
+            updatePointsByYear(currentYearRange);
+        });
+        
+        map.addLayer(clusterGroup);
+    } else {
+        // Add individual markers to pointsLayer
+        L.geoJSON({
+            type: "FeatureCollection",
+            features: filteredFeatures
+        }, {
+            pointToLayer: function(feature, latlng) {
+                // Customize marker color based on casualties
+                let color = "#3388ff"; // Default blue
+                if (feature.properties["Deadly?"] === "Y" || parseInt(feature.properties["Dead (minimum)"]) > 0) {
+                    color = "#ff0000"; // Red for fatal accidents
+                } else if (feature.properties["Injurious?"] === "Y" || parseInt(feature.properties["Injured (minimum)"]) > 0) {
+                    color = "#ff7800"; // Orange for injuries
+                }
+                
+                // Check marker type (default to circle if not specified)
+                const markerType = feature.properties.marker || 'circle';
+                
+                if (markerType === 'diamond') {
+                    // Create diamond marker with zoom-scaled radius
+                    return createDiamondMarker(feature, latlng, getScaledRadius(currentZoom), color);
+                } else {
+                    // Create circle marker (default)
+                    return L.circleMarker(latlng, {
+                        radius: getScaledRadius(currentZoom),
+                        fillColor: color,
+                        color: "#000",
+                        weight: 1,
+                        opacity: 0.7,
+                        fillOpacity: 0.8
+                    }).bindPopup(createPopupContent(feature));
+                }
+            }
+        }).addTo(pointsLayer);
+    }
 }
             // Function to create popup content
             function createPopupContent(feature) {
