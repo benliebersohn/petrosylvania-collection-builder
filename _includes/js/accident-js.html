@@ -596,6 +596,14 @@ function updatePointsByYear(yearRange) {
         });
         
         map.addLayer(clusterGroup);
+        
+        // Force map to recalculate and refresh clusters
+        setTimeout(function() {
+            map.invalidateSize();
+            if (clusterGroup && clusterGroup.refreshClusters) {
+                clusterGroup.refreshClusters();
+            }
+        }, 50);
     } else {
         // Add individual markers to pointsLayer
         L.geoJSON({
