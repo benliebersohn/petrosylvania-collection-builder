@@ -9,11 +9,11 @@ RUN apt-get update && apt-get install -y \
 # Set working directory
 WORKDIR /site
 
-# Copy Gemfile
-COPY Gemfile ./
+# Copy Gemfile and Gemfile.lock
+COPY Gemfile Gemfile.lock ./
 
-# Install Ruby gems
-RUN bundle install
+# Install Ruby gems to system location
+RUN bundle install --system
 
 # Expose port for Jekyll server
 EXPOSE 4000
