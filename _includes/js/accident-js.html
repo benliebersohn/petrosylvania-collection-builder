@@ -203,10 +203,39 @@
             
             // Add markers either to clustered or individual layer
             if (clusteringEnabled) {
-                // Create new cluster group
+                // Create new cluster group with single-color size-based clustering
                 clusterGroup = L.markerClusterGroup({
                     maxClusterRadius: 80,
-                    disableClusteringAtZoom: 16
+                    disableClusteringAtZoom: 16,
+                    iconCreateFunction: function(cluster) {
+                        const count = cluster.getChildCount();
+                        
+                        // Calculate diameter based on cluster size
+                        // Smaller clusters: 38-40pt, larger clusters scale up
+                        let diameter = 38;
+                        if (count <= 2) {
+                            diameter = 38;
+                        } else if (count <= 5) {
+                            diameter = 42;
+                        } else if (count <= 10) {
+                            diameter = 46;
+                        } else if (count <= 20) {
+                            diameter = 50;
+                        } else if (count <= 50) {
+                            diameter = 56;
+                        } else if (count <= 100) {
+                            diameter = 62;
+                        } else {
+                            diameter = 68;
+                        }
+                        
+                        // Create a single-color circle icon
+                        return L.divIcon({
+                            html: `<div style="background-color: #3388ff; width: ${diameter}px; height: ${diameter}px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 12px; border: 2px solid #0066cc;">${count}</div>`,
+                            iconSize: L.point(diameter, diameter),
+                            className: 'custom-cluster-icon'
+                        });
+                    }
                 });
                 
                 const markers = createMarkers();
